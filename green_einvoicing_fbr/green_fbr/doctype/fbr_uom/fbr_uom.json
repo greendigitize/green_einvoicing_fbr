@@ -1,0 +1,79 @@
+{
+ "doctype": "DocType",
+ "name": "FBR UOM",
+ "module": "Green FBR",
+ "custom": 0,
+ "istable": 0,
+ "editable_grid": 0,
+ "autoname": "field:uom_description",
+ "naming_rule": "By fieldname",
+ "title_field": "uom_description",
+ "search_fields": "uom_description",
+ "show_title_field_in_link": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "engine": "InnoDB",
+ "track_changes": 0,
+ "creation": "2026-12-12 12:00:00.000000",
+ "modified": "2026-12-12 12:00:00.000000",
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "field_order": [
+  "uom_description",
+  "fbr_id"
+ ],
+ "fields": [
+  {
+   "fieldname": "uom_description",
+   "label": "FBR UOM",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "fbr_id",
+   "label": "FBR UOM ID",
+   "fieldtype": "Int",
+   "in_list_view": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "share": 1,
+   "email": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales User",
+   "read": 1
+  },
+  {
+   "role": "Stock User",
+   "read": 1
+  }
+ ],
+ "states": [],
+ "actions": [],
+ "links": []
+}

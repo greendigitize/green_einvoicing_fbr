@@ -1,0 +1,94 @@
+{
+ "doctype": "DocType",
+ "name": "FBR Sale Type",
+ "module": "Green FBR",
+ "custom": 0,
+ "istable": 0,
+ "editable_grid": 0,
+ "autoname": "field:sale_type",
+ "naming_rule": "By fieldname",
+ "title_field": "sale_type",
+ "search_fields": "sale_type",
+ "show_title_field_in_link": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "engine": "InnoDB",
+ "track_changes": 0,
+ "creation": "2026-12-12 12:00:00.000000",
+ "modified": "2026-12-12 12:00:00.000000",
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "field_order": [
+  "sale_type",
+  "fbr_id",
+  "scenario_id",
+  "is_default"
+ ],
+ "fields": [
+  {
+   "fieldname": "sale_type",
+   "label": "Sale Type",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "fbr_id",
+   "label": "FBR Transaction Type ID",
+   "fieldtype": "Int",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "scenario_id",
+   "label": "Sandbox Scenario",
+   "fieldtype": "Select",
+   "options": "\nSN001\nSN002\nSN003\nSN004\nSN005\nSN006\nSN007\nSN008\nSN009\nSN010\nSN011\nSN012\nSN013\nSN014\nSN015\nSN016\nSN017\nSN018\nSN019\nSN020\nSN021\nSN022\nSN023\nSN024\nSN025\nSN026\nSN027\nSN028",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "is_default",
+   "label": "Default",
+   "fieldtype": "Check",
+   "default": "0"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "share": 1,
+   "email": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales User",
+   "read": 1
+  },
+  {
+   "role": "Stock User",
+   "read": 1
+  }
+ ],
+ "states": [],
+ "actions": [],
+ "links": []
+}

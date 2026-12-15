@@ -1,0 +1,76 @@
+{%- set x = fbr_print_context(doc) -%}
+<meta name="pdfkit-page-width" content="80mm">
+<meta name="pdfkit-page-height" content="297mm">
+<meta name="pdfkit-margin-left" content="3mm">
+<meta name="pdfkit-margin-right" content="3mm">
+<meta name="pdfkit-margin-top" content="10mm">
+<meta name="pdfkit-margin-bottom" content="5mm">
+<style>
+	/* 80mm thermal roll: 72mm printable width, 10mm top margin */
+	@page { size: 80mm auto; margin: 10mm 4mm 5mm 4mm; }
+	.print-format { padding: 0 !important; margin: 0 auto !important; max-width: 72mm !important; width: 72mm !important; font-size: 12px !important; }
+	@media screen { .print-format { padding-top: 10mm !important; } }
+	.grc, .grc * { font-family: Arial, Helvetica, sans-serif; color: #000; line-height: 1.3 !important; }
+	.grc { font-size: 12px !important; }
+	.grc .c { text-align: center; } .grc .r { text-align: right; }
+	.grc .b { font-weight: bold; }
+	.grc .hr { border-top: 1px dashed #000; margin: 4px 0; }
+	.grc table { width: 100%; border-collapse: collapse; margin: 0 !important; }
+	.grc td { padding: 0 !important; border: 0 !important; font-size: 12px !important; vertical-align: top; }
+	.grc .title { font-size: 13px; font-weight: bold; letter-spacing: 1px; margin: 3px 0; }
+	.grc .qr img { width: 1in; height: 1in; }
+	.grc .logo { max-width: 40mm; max-height: 13mm; }
+	.grc .small, .grc td .small { font-size: 10px !important; }
+	.grc .tot td { font-size: 14px !important; font-weight: bold; padding-top: 2px !important; }
+</style>
+<div class="grc">
+	<div class="c b" style="font-size:14px">{{ x.seller.name }}</div>
+	<div class="c small">{{ x.seller.address }}{% if x.seller.province %}, {{ x.seller.province }}{% endif %}</div>
+	<div class="c small">NTN: {{ x.seller.ntn }}{% if x.seller.doc.get("fbr_strn") %} &nbsp; STRN: {{ x.seller.doc.get("fbr_strn") }}{% endif %}</div>
+	<div class="c title">{{ x.title }}</div>
+	<div class="hr"></div>
+	<table>
+		<tr><td>Invoice</td><td class="r b">{{ doc.name }}</td></tr>
+		<tr><td>Date</td><td class="r">{{ x.date }} {{ (doc.posting_time or "")[:5] }}</td></tr>
+		<tr><td>Customer</td><td class="r">{{ x.buyer.name }}</td></tr>
+		{%- if x.buyer.ntn %}<tr><td>NTN/CNIC</td><td class="r">{{ x.buyer.ntn }}</td></tr>{% endif %}
+		{%- if x.ref %}<tr><td>Against</td><td class="r">{{ x.ref }}</td></tr>{% endif %}
+	</table>
+	<div class="hr"></div>
+	<table>
+		{%- for l in x.lines %}
+		<tr><td>{{ l.item_name }}<br><span class="small">{{ l.qty }} x {{ l.price }} &middot; ST {{ l.rate }}</span></td><td class="r">{{ l.value }}</td></tr>
+		{%- endfor %}
+	</table>
+	<div class="hr"></div>
+	<table>
+		<tr><td>Value Excl. ST</td><td class="r">{{ x.t.value }}</td></tr>
+		<tr><td>Sales Tax</td><td class="r">{{ x.t.st }}</td></tr>
+		{%- if x.raw.further %}<tr><td>Further Tax</td><td class="r">{{ x.t.further }}</td></tr>{% endif %}
+		{%- if x.raw.extra %}<tr><td>Extra Tax</td><td class="r">{{ x.t.extra }}</td></tr>{% endif %}
+		{%- if x.raw.fed %}<tr><td>FED</td><td class="r">{{ x.t.fed }}</td></tr>{% endif %}
+		{%- if x.rounding %}<tr><td>Rounding</td><td class="r">{{ x.rounding }}</td></tr>{% endif %}
+		<tr class="tot"><td>TOTAL ({{ x.currency }})</td><td class="r">{{ x.grand }}</td></tr>
+	</table>
+	{%- if doc.get("payments") %}
+	<div class="hr"></div>
+	<table>
+		{%- for p in doc.payments %}{% if p.amount %}<tr><td>{{ p.mode_of_payment }}</td><td class="r">{{ p.get_formatted("amount") }}</td></tr>{% endif %}{% endfor %}
+		{%- if doc.get("change_amount") %}<tr><td>Change</td><td class="r">{{ doc.get_formatted("change_amount") }}</td></tr>{% endif %}
+	</table>
+	{%- endif %}
+	<div class="hr"></div>
+	<div class="c qr">
+		{%- if x.logo %}<img class="logo" src="{{ x.logo }}"><br>{% else %}<div class="b small">FBR Digital Invoicing System</div>{% endif %}
+		{%- if x.qr %}
+		<img src="{{ x.qr }}"><br>
+		<div class="small b">FBR Invoice No</div>
+		<div class="small" style="word-break:break-all">{{ x.irn }}</div>
+		{%- if x.irn.startswith("TEST") %}<div class="small b">OFFLINE TEST - not reported to FBR</div>{% endif %}
+		{%- else %}
+		<div class="small">FBR: {{ x.status or "Not reported" }}</div>
+		{%- endif %}
+	</div>
+	<div class="hr"></div>
+	<div class="c small">Thank you for shopping!</div>
+</div>

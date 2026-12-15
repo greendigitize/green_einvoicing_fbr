@@ -1,0 +1,31 @@
+/* Green E-Invoicing FBR - all Green tabs: green text + orange underline when active */
+.form-tabs-list .nav-link[data-fieldname="fbr_tab"],
+.form-tabs-list .nav-link[data-fieldname="fbr_item_tab"],
+.form-tabs-list .nav-link[data-fieldname="fbr_customer_tab"],
+.form-tabs-list .nav-link[data-fieldname="fbr_supplier_tab"],
+.form-tabs-list .nav-link[id$="-fbr_tab-tab"],
+.form-tabs-list .nav-link[id$="-fbr_item_tab-tab"],
+.form-tabs-list .nav-link[id$="-fbr_customer_tab-tab"],
+.form-tabs-list .nav-link[id$="-fbr_supplier_tab-tab"] {
+	color: #15803d !important;
+	font-weight: 600;
+}
+.form-tabs-list .nav-link[data-fieldname="fbr_tab"].active,
+.form-tabs-list .nav-link[data-fieldname="fbr_item_tab"].active,
+.form-tabs-list .nav-link[data-fieldname="fbr_customer_tab"].active,
+.form-tabs-list .nav-link[data-fieldname="fbr_supplier_tab"].active,
+.form-tabs-list .nav-link[id$="-fbr_tab-tab"].active,
+.form-tabs-list .nav-link[id$="-fbr_item_tab-tab"].active,
+.form-tabs-list .nav-link[id$="-fbr_customer_tab-tab"].active,
+.form-tabs-list .nav-link[id$="-fbr_supplier_tab-tab"].active {
+	color: #15803d !important;
+	border-bottom-color: #f97316 !important;
+}
+/* workspace links turn green on hover (native sidebar untouched) */
+.links-widget-box .link-item:hover,
+.links-widget-box .link-item:hover .link-text {
+	color: #15803d !important;
+}
+/* Report summary colours that Frappe does not style by default (used by Green FBR Tax Summary) */
+.report-summary .summary-value.orange { color: #f97316 !important; }
+.report-summary .summary-value.red { color: #dc2626 !important; }

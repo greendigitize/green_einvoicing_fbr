@@ -1,0 +1,189 @@
+{%- from "templates/print_formats/standard_macros.html" import add_header -%}
+{{ add_header(0, 1, doc, letter_head, no_letterhead, footer, print_settings, " ") }}
+{%- set x = fbr_purchase_context(doc) if doc.doctype == "Purchase Invoice" else fbr_print_context(doc) -%}
+{%- set P = x.mode == "purchase" -%}
+<meta name="pdfkit-margin-left" content="6mm">
+<meta name="pdfkit-margin-right" content="6mm">
+<meta name="pdfkit-margin-top" content="8mm">
+<meta name="pdfkit-margin-bottom" content="8mm">
+<style>
+	.print-format { padding: 0 !important; margin: 0 !important; max-width: none !important; width: 100% !important; }
+	@media screen { .print-format { padding: 6mm !important; } }
+	.gi { font-family: "Helvetica Neue", Arial, Helvetica, sans-serif; font-size: 10px; color: #1f2933; }
+	.gi table { border-collapse: separate; border-spacing: 0; width: 100%; margin: 0 !important; }
+	.gi .sp { height: 7px; line-height: 7px; font-size: 1px; }
+	.print-format .gi td, .print-format .gi th, .gi td, .gi th { padding: 0; }
+	.gi table, .gi td, .gi th, .gi .bb div { font-size: 10px; line-height: 1.45; }
+	.gi .cap-wrap { text-align: center; margin: 0 0 7px 0; }
+	.gi .cap { display: inline-block; white-space: nowrap; background: {{ x.c.total }}; color: #fff; font-weight: 700;
+		font-size: 10.5px; line-height: 14px; letter-spacing: 1.5px; padding: 5px 22px; border-radius: 13px;
+		border-bottom: 2px solid {{ x.c.main }}; }
+	.gi .box { border: 1px solid {{ x.c.line }}; border-radius: 7px; overflow: hidden; }
+	.gi .box .bh { background: {{ x.c.main }}; color: #fff; text-align: center; font-weight: 700; font-size: 9.5px;
+		letter-spacing: 1px; padding: 4px 0; }
+	.gi .box .bb { padding: 7px 10px; line-height: 1.45; height: 88px; overflow: hidden; }
+	.gi .nm { font-weight: 700; font-size: 11px; color: {{ x.c.main }}; }
+	.gi .lbl { color: #6b7280; }
+	.gi .mid { text-align: center; vertical-align: middle; padding: 0 8px; }
+	.gi .mid img.qr { width: 0.8in; height: 0.8in; }
+	.gi .mid img.logo { max-width: 1.1in; max-height: 0.4in; display: block; margin: 0 auto 3px auto; }
+	.gi .di { color: {{ x.c.main }}; font-weight: 700; font-size: 7.5px; letter-spacing: .5px; white-space: nowrap; margin-bottom: 2px; }
+	.gi .irn { color: {{ x.c.main }}; font-weight: 700; font-size: 7px; word-break: break-all; margin-top: 2px; line-height: 1.2; }
+	.gi .test { color: #b91c1c; font-size: 6.5px; font-weight: 700; white-space: nowrap; }
+	.gi .meta { }
+	.gi .meta td { width: 25%; padding: 0 3px; }
+	.gi .meta td:first-child { padding-left: 0; } .gi .meta td:last-child { padding-right: 0; }
+	.gi .meta .m { border: 1px solid {{ x.c.line }}; border-radius: 7px; text-align: center; padding: 4px 4px 5px 4px; }
+	.gi .meta .k { font-size: 8px; color: {{ x.c.main }}; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+	.gi .meta .v { font-size: 10.5px; font-weight: 700; color: {{ x.c.total }}; margin-top: 1px; }
+	.gi .items { border: 1px solid {{ x.c.line }}; border-radius: 7px; overflow: hidden; }
+	.gi .items th { background: {{ x.c.main }}; color: #fff; font-size: 8.5px; font-weight: 600; padding: 6px 5px; text-align: left; }
+	.gi .items td { padding: 5px; font-size: 9.5px; border-top: 1px solid {{ x.c.line }}; }
+	.gi .items tr:nth-child(even) td { background: {{ x.c.soft }}; }
+	.gi .r { text-align: right !important; } .gi .c { text-align: center !important; }
+	.gi .muted { color: #6b7280; font-size: 8.5px; }
+	.gi .words { border: 1px solid {{ x.c.line }}; border-radius: 7px; padding: 7px 10px; }
+	.gi .words .k { color: {{ x.c.main }}; font-weight: 700; }
+	.gi .tot { border: 1px solid {{ x.c.line }}; border-radius: 7px; overflow: hidden; }
+	.gi .tot td { padding: 5px 9px; border-top: 1px solid {{ x.c.line }}; font-size: 10px; }
+	.gi .tot tr:first-child td { border-top: 0; }
+	.gi .tot .g td { background: {{ x.c.total }}; color: #fff; font-weight: 700; font-size: 11.5px; border-top: 0; }
+	.gi .sign { border: 1px solid {{ x.c.line }}; border-radius: 7px; }
+	.gi .sign td { text-align: center; padding: 0 10px 7px 10px !important; font-size: 9px; color: #4b5563; vertical-align: bottom; }
+	.gi .sign .space { height: 34px; }
+	.gi .sign .sl { display: inline-block; border-top: 1px solid #9ca3af; padding: 3px 26px 0 26px; }
+</style>
+<div class="gi">
+	<div class="cap-wrap"><span class="cap">{{ x.title }}</span></div>
+
+	<table>
+		<tr>
+			<td style="width:38%; vertical-align:top;">
+				<div class="box">
+					<div class="bh">{{ "SUPPLIER" if P else "SELLER" }}</div>
+					<div class="bb">
+						<div class="nm">{{ x.seller.name }}</div>
+						<div><span class="lbl">NTN/CNIC:</span> <b>{{ x.seller.ntn or "-" }}</b></div>
+						{%- if not P and x.seller.doc and x.seller.doc.get("fbr_strn") %}<div><span class="lbl">STRN:</span> {{ x.seller.doc.get("fbr_strn") }}</div>{% endif %}
+						<div>{{ x.seller.address }}</div>
+						<div><span class="lbl">Province:</span> {{ x.seller.province or "-" }}</div>
+					</div>
+				</div>
+			</td>
+			<td class="mid" style="width:24%;">
+				{%- if P %}
+				<div class="di">INPUT TAX</div>
+				<div style="font-size:15px; font-weight:700; color:{{ x.c.main }}; margin-top:2px;">{{ x.t.st }}</div>
+				<div class="muted">{{ x.currency }}</div>
+				{%- else %}
+				{%- if x.logo %}<img class="logo" src="{{ x.logo }}">{% else %}<div class="di">FBR DIGITAL INVOICING</div>{% endif %}
+				{%- if x.qr %}
+				<img class="qr" src="{{ x.qr }}">
+				<div class="irn">{{ x.irn }}</div>
+				{%- if x.irn.startswith("TEST") %}<div class="test">OFFLINE TEST - NOT REPORTED</div>{% endif %}
+				{%- else %}
+				<div class="muted" style="margin-top:8px;">FBR: {{ x.status or "Not reported" }}</div>
+				{%- endif %}
+				{%- endif %}
+			</td>
+			<td style="width:38%; vertical-align:top;">
+				<div class="box">
+					<div class="bh">{{ "BUYER (US)" if P else "BUYER" }}</div>
+					<div class="bb">
+						<div class="nm">{{ x.buyer.name }}</div>
+						<div><span class="lbl">NTN/CNIC:</span> <b>{{ x.buyer.ntn or "-" }}</b> <span class="lbl">({{ x.buyer.reg }})</span></div>
+						<div>{{ x.buyer.address }}</div>
+						<div><span class="lbl">Province:</span> {{ x.buyer.province or "-" }}</div>
+					</div>
+				</div>
+			</td>
+		</tr>
+	</table>
+
+	<div class="sp">&nbsp;</div>
+	<table class="meta">
+		<tr>
+			<td><div class="m"><div class="k">Invoice No</div><div class="v">{{ doc.name }}</div></div></td>
+			<td><div class="m"><div class="k">Invoice Date</div><div class="v">{{ x.date }}</div></div></td>
+			{%- if P %}
+			<td><div class="m"><div class="k">Supplier Invoice</div><div class="v">{{ doc.bill_no or "-" }}</div></div></td>
+			<td><div class="m"><div class="k">Supplier Inv. Date</div><div class="v">{{ x.bill_date or "-" }}</div></div></td>
+			{%- else %}
+			<td><div class="m"><div class="k">{{ "Original Invoice" if x.ref else "Due Date" }}</div><div class="v">{{ x.ref if x.ref else (x.due or "-") }}</div></div></td>
+			<td><div class="m"><div class="k">Buyer Type</div><div class="v">{{ x.buyer.reg }}</div></div></td>
+			{%- endif %}
+		</tr>
+	</table>
+
+	<div class="sp">&nbsp;</div>
+	<table class="items">
+		<thead>
+			<tr>
+				<th class="c" style="width:3%;">#</th>
+				<th>Description</th>
+				<th class="c">HS Code</th>
+				<th class="c">UOM</th>
+				<th class="r">Qty</th>
+				<th class="r">Unit Price</th>
+				<th class="r">Value Excl. ST</th>
+				<th class="c">ST %</th>
+				<th class="r">{{ "Input Tax" if P else "Sales Tax" }}</th>
+				{%- if x.has_other %}<th class="r">Other Tax</th>{% endif %}
+				<th class="r">Total</th>
+			</tr>
+		</thead>
+		<tbody>
+			{%- for l in x.lines %}
+			<tr>
+				<td class="c">{{ l.idx }}</td>
+				<td><b>{{ l.item_name }}</b>{% if l.item_name != l.item_code %}<br><span class="muted">{{ l.item_code }}</span>{% endif %}</td>
+				<td class="c">{{ l.hs }}</td>
+				<td class="c">{{ l.uom }}</td>
+				<td class="r">{{ l.qty }}</td>
+				<td class="r">{{ l.price }}</td>
+				<td class="r">{{ l.value }}</td>
+				<td class="c">{{ l.rate }}</td>
+				<td class="r">{{ l.st }}</td>
+				{%- if x.has_other %}<td class="r">{{ l.other }}</td>{% endif %}
+				<td class="r"><b>{{ l.total }}</b></td>
+			</tr>
+			{%- endfor %}
+		</tbody>
+	</table>
+
+	<div class="sp">&nbsp;</div>
+	<table>
+		<tr>
+			<td style="width:58%; vertical-align:top; padding-right:10px;">
+				<div class="words">
+					<div class="k">Amount in Words</div>
+					<div style="margin-top:2px;">{{ x.in_words }}</div>
+				</div>
+				{%- if doc.terms %}<div class="muted" style="margin-top:6px;">{{ doc.terms }}</div>{% endif %}
+				{%- if x.irn and not P %}
+				<div class="muted" style="margin-top:6px;">Reported to FBR Digital Invoicing System{% if x.reported_on %} on {{ x.reported_on }}{% endif %}. Scan the QR to verify.</div>
+				{%- endif %}
+			</td>
+			<td style="width:42%; vertical-align:top;">
+				<table class="tot">
+					<tr><td>Value Excl. Sales Tax</td><td class="r">{{ x.t.value }}</td></tr>
+					<tr><td>{{ "Input Sales Tax" if P else "Sales Tax" }}</td><td class="r">{{ x.t.st }}</td></tr>
+					{%- if x.raw.further %}<tr><td>Further Tax</td><td class="r">{{ x.t.further }}</td></tr>{% endif %}
+					{%- if x.raw.extra %}<tr><td>Extra Tax</td><td class="r">{{ x.t.extra }}</td></tr>{% endif %}
+					{%- if x.raw.fed %}<tr><td>FED</td><td class="r">{{ x.t.fed }}</td></tr>{% endif %}
+					{%- if x.rounding %}<tr><td>Rounding Adjustment</td><td class="r">{{ x.rounding }}</td></tr>{% endif %}
+					<tr class="g"><td>Grand Total ({{ x.currency }})</td><td class="r">{{ x.grand }}</td></tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+
+	<div class="sp">&nbsp;</div>
+	<table class="sign">
+		<tr>
+			<td><div class="space"></div><span class="sl">{{ "Received By" if not P else "Approved By" }}</span></td>
+			<td><div class="space"></div><span class="sl">Prepared By</span></td>
+			<td><div class="space"></div><span class="sl">Checked By</span></td>
+		</tr>
+	</table>
+</div>
