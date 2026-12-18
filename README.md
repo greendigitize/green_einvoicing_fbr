@@ -3,6 +3,10 @@
 **FBR / PRAL Digital Invoicing for ERPNext v15 and v16** — minimal, native, ready to go.
 Free and open source (MIT) by **Green Digitize**.
 
+<p align="center">
+  <img src="./assets/fbr-setting.png" width="100%">
+</p>
+
 ---
 
 ## Features
