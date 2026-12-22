@@ -99,6 +99,12 @@ def on_company_update(doc, method=None):
 		setup_company(doc.name)
 	finally:
 		frappe.flags.green_fbr_setup = False
+	try:
+		from green_einvoicing_fbr.fbr.reference import maybe_auto_sync
+
+		maybe_auto_sync(doc.name)
+	except Exception:
+		frappe.log_error(title="Green FBR: auto sync", message=frappe.get_traceback())
 
 
 def setup_company(company):

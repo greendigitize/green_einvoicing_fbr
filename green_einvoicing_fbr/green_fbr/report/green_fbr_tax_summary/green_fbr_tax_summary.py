@@ -39,10 +39,22 @@ def get_periods(start, end, periodicity):
 
 def execute(filters=None):
 	f = frappe._dict(filters or {})
-	if not (f.company and f.fiscal_year):
+	if not f.company:
 		return get_columns(), []
-	ys, ye = frappe.db.get_value("Fiscal Year", f.fiscal_year, ["year_start_date", "year_end_date"])
-	periods = get_periods(ys, ye, f.periodicity)
+	fy_s = fy_e = None
+	if f.fiscal_year:
+		fy_s, fy_e = frappe.db.get_value("Fiscal Year", f.fiscal_year, ["year_start_date", "year_end_date"]) or (None, None)
+	ys = getdate(f.from_date or fy_s or getdate().replace(month=1, day=1))
+	ye = getdate(f.to_date or fy_e or getdate())
+	if ys > ye:
+		frappe.throw(_("From Date must be before To Date"))
+	# periods stay aligned to the fiscal year (quarters / halves), then clipped to From - To
+	anchor = getdate(fy_s) if fy_s and getdate(fy_s) <= ys else ys.replace(day=1)
+	periods = []
+	for s, e, label in get_periods(anchor, ye, f.periodicity):
+		if e < ys:
+			continue
+		periods.append((max(s, ys), e, label))
 
 	acc_type = {
 		a.name: a.fbr_tax_type

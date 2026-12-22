@@ -35,14 +35,14 @@ def validate_for_fbr(doc):
 	errs = []
 	seller = get_seller(doc.company)
 	if len(seller.ntn or "") not in (7, 9, 13):
-		errs.append(_("Seller NTN/CNIC (7, 9 or 13 digits) - Company > Green Compliance > Seller Details"))
+		errs.append(_("Seller NTN/CNIC (7, 9 or 13 digits) - Company > Green FBR Compliance > Seller Details"))
 	if not seller.province:
-		errs.append(_("Seller province - Company > Green Compliance > Seller Address"))
+		errs.append(_("Seller province - Company > Green FBR Compliance > Seller Address"))
 	if not seller.address:
-		errs.append(_("Seller address - Company > Green Compliance > Seller Address"))
+		errs.append(_("Seller address - Company > Green FBR Compliance > Seller Address"))
 	missing = sorted({r.item_code for r in doc.items if not frappe.db.get_value("Item", r.item_code, "customs_tariff_number")})
 	if missing:
-		errs.append(_("HS Code (Item > Customs Tariff Number) for: {0}").format(", ".join(missing)))
+		errs.append(_("HS Code (Item > Green FBR Item > HS Code (PCT)) for: {0}").format(", ".join(missing)))
 	from green_einvoicing_fbr.fbr.payload import get_buyer
 
 	buyer = get_buyer(doc, seller, allow_remote=False)
@@ -71,7 +71,11 @@ def on_submit(doc, method=None):
 	flags = get_company_flags(doc.company)
 	if (flags.fbr_submission or "Automatic") != "Automatic":
 		return
-	if not get_company_conf(doc.company).token:
+	conf = get_company_conf(doc.company)
+	if not conf.token:
+		msg = _("Not sent: FBR {0} token is not set (Company > Green FBR Compliance). Use Environment = Offline Test to test without IRIS.").format(conf.env)
+		doc.db_set("fbr_error", msg, update_modified=False)
+		frappe.msgprint(msg, title=_("Green FBR"), indicator="orange")
 		return
 	dt, dn, user = doc.doctype, doc.name, frappe.session.user
 

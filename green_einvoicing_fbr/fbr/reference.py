@@ -4,7 +4,7 @@ import json
 
 import frappe
 from frappe import _
-from frappe.utils import cstr
+from frappe.utils import cint, cstr
 
 from green_einvoicing_fbr.fbr.api import (
 	get_company_conf,
@@ -47,6 +47,10 @@ def test_connection(company):
 @frappe.whitelist()
 def sync_reference_data(company):
 	_only_admin()
+	return _sync(company)
+
+
+def _sync(company):
 	conf = get_company_conf(company)
 	require_token(conf)
 	out = {"uom": 0, "sale_types": 0}
@@ -102,6 +106,49 @@ def sync_reference_data(company):
 		company=company,
 	)
 	return out
+
+
+def _token_key(conf):
+	import hashlib
+
+	return hashlib.sha256(f"{conf.env}:{conf.token}".encode()).hexdigest()[:16]
+
+
+def maybe_auto_sync(company):
+	"""Company saved: when a (new) Sandbox / Production token is present, fetch the FBR lists automatically
+	(provinces, UOM, sale types, then all HS codes into Customs Tariff Number) in the background."""
+	conf = get_company_conf(company)
+	if conf.offline or not conf.token or not cint(conf.doc.get("fbr_enabled")):
+		return
+	key = f"green_fbr_ref_{company}"
+	if frappe.db.get_default(key) == _token_key(conf):
+		return
+	frappe.enqueue(
+		"green_einvoicing_fbr.fbr.reference.auto_sync",
+		queue="long",
+		timeout=3600,
+		enqueue_after_commit=True,
+		company=company,
+	)
+
+
+def auto_sync(company):
+	try:
+		_sync(company)
+		conf = get_company_conf(company)
+		frappe.db.set_default(f"green_fbr_ref_{company}", _token_key(conf))
+		frappe.db.commit()
+	except Exception:
+		frappe.log_error(title=f"Green FBR: auto sync {company}", message=frappe.get_traceback())
+
+
+def weekly_sync():
+	"""Keep HS codes / UOM / sale types fresh once a week for every company with a live token."""
+	for c in frappe.get_all("Company", filters={"country": "Pakistan", "fbr_enabled": 1}, pluck="name"):
+		conf = get_company_conf(c)
+		if conf.offline or not conf.token:
+			continue
+		auto_sync(c)
 
 
 def upsert(doctype, name, values):
@@ -230,7 +277,7 @@ def check_customer_registration(customer):
 	if not ntn:
 		frappe.throw(_("Set Tax ID (NTN / CNIC) on the Customer first."))
 	if not pick_token_company():
-		frappe.throw(_("No Pakistan company has an FBR token yet (Company > Green Compliance)."))
+		frappe.throw(_("No Pakistan company has an FBR token yet (Company > Green FBR Compliance)."))
 	reg = live_registration(ntn, customer, force=True)
 	if not reg:
 		frappe.throw(_("FBR did not return a registration status for {0}.").format(ntn))

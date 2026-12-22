@@ -66,5 +66,6 @@ jinja = {
 scheduler_events = {
 	"cron": {
 		"*/10 * * * *": ["green_einvoicing_fbr.fbr.submit.retry_failed"],
-	}
+	},
+	"weekly": ["green_einvoicing_fbr.fbr.reference.weekly_sync"],
 }

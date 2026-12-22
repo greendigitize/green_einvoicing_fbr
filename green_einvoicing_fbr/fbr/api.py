@@ -28,7 +28,7 @@ def get_company_conf(company):
 def require_token(conf):
 	if not conf.token:
 		frappe.throw(
-			_("FBR {0} token is not set. Open Company > Green Compliance and paste the token from IRIS.").format(conf.env),
+			_("FBR {0} token is not set. Open Company > Green FBR Compliance and paste the token from IRIS.").format(conf.env),
 			title=_("Green FBR"),
 		)
 

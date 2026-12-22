@@ -2,10 +2,10 @@ from green_einvoicing_fbr.fbr.utils import PROVINCES
 
 FOOTER = (
 	'<div style="margin-top:18px;padding-top:10px;border-top:1px solid #bbf7d0;'
-	'text-align:center;font-size:12px;color:#15803d;">'
-	"&copy; 2026 <b>Green Digitize</b> &mdash; Green E-Invoicing FBR &nbsp;|&nbsp; Contact: "
-	'<a href="mailto:greendigitize@gmail.com" style="color:#15803d;font-weight:600;">greendigitize@gmail.com</a>'
-	" by <b>Hafiz Saqib</b></div>"
+	'display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:12px;color:#15803d;">'
+	'<span><a href="mailto:greendigitize@gmail.com" style="color:#15803d;font-weight:600;">greendigitize@gmail.com</a>'
+	" by <b>HAFIZ SAQIB</b> &nbsp;&middot;&nbsp; &copy; 2026 Green Digitize</span>"
+	"<span>Made with &#128157; from Pakistan</span></div>"
 )
 
 SCENARIO_OPTIONS = "\n" + "\n".join(f"SN{i:03d}" for i in range(1, 29))
@@ -123,7 +123,7 @@ def get_custom_fields():
 		"Company": [
 			{
 				"fieldname": "fbr_tab",
-				"label": "Green Compliance",
+				"label": "Green FBR Compliance",
 				"fieldtype": "Tab Break",
 				"depends_on": PK_ADMIN,
 				"insert_after": last_field("Company"),
@@ -157,7 +157,7 @@ def get_custom_fields():
 				"fieldtype": "Select",
 				"options": "Automatic\nManual",
 				"default": "Automatic",
-				"description": "Automatic = sent to FBR on Submit. Manual = Green Compliance > Send to FBR.",
+				"description": "Automatic = sent to FBR on Submit. Manual = Send to FBR button on the invoice / list.",
 				"insert_after": "fbr_environment",
 			},
 			{"fieldname": "fbr_cb_1", "fieldtype": "Column Break", "insert_after": "fbr_submission"},

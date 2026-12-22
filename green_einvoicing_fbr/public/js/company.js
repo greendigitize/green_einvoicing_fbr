@@ -11,12 +11,20 @@ frappe.ui.form.on("Company", {
 		green_fbr_seller_req(frm);
 		if (frm.doc.country === "Pakistan" && frm.doc.fbr_enabled && frm.doc.fbr_environment === "Offline Test") {
 			frm.dashboard.set_headline_alert(
-				__("FBR is in <b>Offline Test</b> mode - invoices are simulated and <b>NOT reported to FBR</b>. Switch Environment to Sandbox / Production before going live."),
+				`<span class="gfbr-hl">${__("FBR is in <b>Offline Test</b> mode - invoices are simulated and <b>NOT reported to FBR</b>. Switch Environment to Sandbox / Production before going live.")}</span>`,
 				"red"
 			);
 		}
+		const env = frm.doc.fbr_environment || "Sandbox";
+		const tok = env === "Production" ? frm.doc.fbr_production_token : frm.doc.fbr_sandbox_token;
+		if (frm.doc.country === "Pakistan" && frm.doc.fbr_enabled && env !== "Offline Test" && !tok) {
+			frm.dashboard.set_headline_alert(
+				`<span class="gfbr-hl">${__("FBR <b>{0}</b> token is not set - invoices stay <b>Pending</b>. Paste the token from IRIS, or choose Environment = <b>Offline Test</b> to test without IRIS.", [env])}</span>`,
+				"orange"
+			);
+		}
 		if (frm.is_new() || frm.doc.country !== "Pakistan" || !frappe.user.has_role("System Manager")) return;
-		const grp = __("Green Compliance");
+		const grp = __("Green FBR Compliance");
 		const M = "green_einvoicing_fbr.fbr.";
 
 		frm.add_custom_button(__("FBR Test Connection"), () => {
@@ -48,14 +56,5 @@ frappe.ui.form.on("Company", {
 				},
 			});
 		}, grp);
-
-		[
-			["FBR Status", "Green FBR Status"],
-			["Sales Register", "Green FBR Sales Register"],
-			["Purchase Register", "Green FBR Purchase Register"],
-			["Tax Summary", "Green FBR Tax Summary"],
-		].forEach(([label, report]) =>
-			frm.add_custom_button(__(label), () => frappe.set_route("query-report", report, { company: frm.doc.name }), grp)
-		);
 	},
 });

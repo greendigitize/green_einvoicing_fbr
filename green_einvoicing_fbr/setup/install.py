@@ -77,6 +77,7 @@ def run_setup():
 			frappe.log_error(title=f"Green FBR: setup {c}", message=frappe.get_traceback())
 	add_workspace_links()
 	set_default_print_formats()
+	show_uom_in_item_grids()
 	frappe.clear_cache()
 
 
@@ -85,6 +86,33 @@ DEFAULT_PRINT = {
 	"POS Invoice": "Green FBR POS Receipt",
 	"Purchase Invoice": "Green FBR Purchase Invoice",
 }
+
+
+# Items table of Sales / POS / Purchase Invoice: UOM always visible (site-wide property setters,
+# so it survives a hard refresh). Column widths are re-balanced to stay within the 10-column grid.
+ITEM_GRID = {
+	"Sales Invoice Item": {"item_code": 3, "qty": 1, "uom": 1, "rate": 2, "amount": 2, "warehouse": 1},
+	"POS Invoice Item": {"item_code": 3, "qty": 1, "uom": 1, "rate": 2, "amount": 2, "warehouse": 1},
+	"Purchase Invoice Item": {"item_code": 3, "qty": 2, "uom": 1, "rate": 2, "amount": 2},
+}
+
+
+def show_uom_in_item_grids():
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+	for dt, cols in ITEM_GRID.items():
+		if not frappe.db.exists("DocType", dt):
+			continue
+		meta = frappe.get_meta(dt)
+		for field, width in cols.items():
+			if not meta.has_field(field):
+				continue
+			try:
+				make_property_setter(dt, field, "in_list_view", 1, "Check", validate_fields_for_doctype=False)
+				make_property_setter(dt, field, "columns", width, "Int", validate_fields_for_doctype=False)
+			except Exception:
+				frappe.log_error(title=f"Green FBR: grid {dt}.{field}", message=frappe.get_traceback())
+		frappe.clear_cache(doctype=dt)
 
 
 def set_default_print_formats():

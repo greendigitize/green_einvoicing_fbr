@@ -100,6 +100,28 @@
 		}
 	};
 
+	// auto-send runs after commit / in background: poll until the status changes, then reload
+	const poll = (frm) => {
+		if (frm.__gfbr_poll) return;
+		const name = frm.doc.name;
+		let tries = 0;
+		frm.__gfbr_poll = setInterval(() => {
+			tries++;
+			if (frm.doc.name !== name || tries > 20) return stop(frm);
+			frappe.db.get_value(frm.doctype, name, "fbr_status").then((r) => {
+				const s = (r.message || {}).fbr_status;
+				if (s && s !== "Pending") {
+					stop(frm);
+					frm.reload_doc();
+				}
+			});
+		}, 3000);
+	};
+	const stop = (frm) => {
+		clearInterval(frm.__gfbr_poll);
+		frm.__gfbr_poll = null;
+	};
+
 	const setup = (frm, i) => {
 		const on = !!(i && i.enabled);
 		FIELDS.forEach((f) => frm.get_field(f) && frm.set_df_property(f, "hidden", on ? 0 : 1));
@@ -109,19 +131,26 @@
 		render_json(frm);
 		if (frm.is_new() || cint(frm.doc.is_consolidated)) return;
 
-		const grp = __("Green Compliance");
+		const grp = __("Green FBR Compliance");
 		const st = frm.doc.fbr_status || "Pending";
+		if (frm.doc.docstatus === 1 && st === "Pending" && i.auto && i.has_token) poll(frm);
 
 		if (frm.doc.docstatus === 1) {
 			frm.dashboard.set_headline_alert(
-				`FBR: <b>${__(st)}</b>${frm.doc.fbr_invoice_number ? " &mdash; " + frm.doc.fbr_invoice_number : ""}` +
+				`<span class="gfbr-hl">${`FBR: <b>${__(st)}</b>${frm.doc.fbr_invoice_number ? " &mdash; " + frm.doc.fbr_invoice_number : ""}` +
 					(i.offline
 						? ` <span class="text-muted">(${__("Offline Test")})</span>`
 						: i.sandbox
 						? ` <span class="text-muted">(${__("Sandbox")})</span>`
-						: ""),
+						: "")}</span>`,
 				COLORS[st] || "gray"
 			);
+			if (st !== "Valid" && !i.has_token) {
+				frm.dashboard.set_headline_alert(
+					`<span class="gfbr-hl">${`FBR: <b>${__(st)}</b> &mdash; ${__("token not set in Company > Green FBR Compliance. For testing without IRIS choose Environment = Offline Test.")}`}</span>`,
+					"orange"
+				);
+			}
 			const test_no = (frm.doc.fbr_invoice_number || "").startsWith("TEST");
 			if (st !== "Valid" || (test_no && !i.offline)) {
 				frm.add_custom_button(__("Send to FBR"), () => {

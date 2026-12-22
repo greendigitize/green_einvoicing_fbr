@@ -44,7 +44,7 @@
 								frm.reload_doc();
 							},
 						}),
-					__("Green Compliance")
+					__("Green FBR Compliance")
 				);
 			}
 		});

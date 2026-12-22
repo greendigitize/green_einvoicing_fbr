@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.2.0 (Dec 2026)
+- Company tab renamed to **Green FBR Compliance** (Pakistan companies only); report links moved out of the Company menu
+- Accounting > **Green FBR Masters** card (v15 and v16): FBR Status, Sales Register, Purchase Register, Tax Summary, FBR HS Code (PCT), FBR Sale Type, FBR UOM, Green Journal Voucher
+- v16 module sidebar (/desk/green-fbr) shipped by the app with the same links
+- New **Green Journal Voucher**: search / view / print / PDF / Excel of any voucher
+- HS codes, UOM and sale types fetched automatically when a Sandbox / Production token is saved, refreshed weekly
+- FBR Tax Summary: From Date / To Date filters; all reports refresh each time they are opened
+- Clear message when Automatic mode has no token; invoice form reloads itself after automatic sending
+- UOM column always shown in Sales / POS / Purchase Invoice items
+- Compact form banners (less height, smaller text)
+
 ## v2.0.0 - first public release (Dec 2026)
 - FBR / PRAL Digital Invoicing (DI API v1.12) for Sales Invoice and POS Invoice, ERPNext v15 and v16
 - Environments: Sandbox, Production and Offline Test (built-in simulator, numbers start with TEST)

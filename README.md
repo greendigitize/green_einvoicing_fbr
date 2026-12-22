@@ -3,10 +3,6 @@
 **FBR / PRAL Digital Invoicing for ERPNext v15 and v16** — minimal, native, ready to go.
 Free and open source (MIT) by **Green Digitize**.
 
-<p align="center">
-  <img src="./assets/fbr-setting.png" width="100%">
-</p>
-
 ---
 
 ## Features
@@ -22,14 +18,15 @@ Free and open source (MIT) by **Green Digitize**.
   - *Provincial Sales Tax on Services*: PRA 16%, SRB 15%, KPRA 15%, BRA 15%, ICT 15%
   - *Advance Income Tax 236G/236H*
   - Sales, purchase and item tax templates (reduced 5% / 10%, zero-rated, exempt)
-- **Tabs (added at the end, native layout untouched):** Company > *Green Compliance*, Item > *Green FBR Item*, Customer > *Green FBR Customer*, Supplier > *Green FBR Supplier*
-- **Reports** (Accounting > *Green FBR Masters*): FBR Status, FBR Sales Register, FBR Purchase Register, FBR Tax Summary (Monthly / Quarterly / Half-Yearly / Yearly, from the General Ledger)
+- **Tabs (added at the end, native layout untouched):** Company > *Green FBR Compliance*, Item > *Green FBR Item*, Customer > *Green FBR Customer*, Supplier > *Green FBR Supplier*
+- **Accounting > Green FBR Masters** (native workspace card, v15 and v16): FBR Status, FBR Sales Register, FBR Purchase Register, FBR Tax Summary (Monthly / Quarterly / Half-Yearly / Yearly, from the General Ledger), FBR HS Code (PCT), FBR Sale Type, FBR UOM and **Green Journal Voucher**
+- **Green Journal Voucher:** search, view, print, PDF and Excel of any voucher (Journal Entry, Sales / Purchase Invoice, Payment Entry and more) in a simple *Account | Description | Debit | Credit* layout with your Letter Head and an *Issued by / Checked by / Approved by* signature row
 - **Print formats (set as default):** Green FBR Invoice (A4), Green FBR Purchase Invoice (A4), Green FBR POS Receipt (80 mm thermal)
 
 ## Install
 ```bash
 cd ~/frappe-bench
-bench get-app https://github.com/greendigitize/green_einvoicing_fbr
+bench get-app https://github.com/greendigitize/green_einvoicing_fbr.git
 bench --site <your-site> install-app green_einvoicing_fbr
 bench --site <your-site> migrate
 bench --site <your-site> enable-scheduler
@@ -37,7 +34,7 @@ bench restart
 ```
 
 ## Set up (5 minutes)
-1. **Company** (country *Pakistan*) > tab **Green Compliance**
+1. **Company** (country *Pakistan*) > tab **Green FBR Compliance**
    - Environment: start with **Offline Test** or **Sandbox**
    - Seller Details: NTN/CNIC, STRN; Seller Address: address, city, province
 2. **Item** > tab **Green FBR Item**: HS Code (PCT) and, if not standard rate, FBR Sale Type (+ SRO for reduced / exempt)
@@ -49,8 +46,8 @@ bench restart
 1. IRIS > **Digital Invoicing** > Integration Mode **API Integration** > choose **PRAL** (free)
 2. Fill technical details (ERP: ERPNext, On Premises) and **whitelist your server's public IPv4**
    (`curl -4 -s ifconfig.me`)
-3. Sandbox Environment > copy the **token** > paste in Company > Green Compliance > *Sandbox Token*
-4. Green Compliance menu > **FBR Test Connection**, then **FBR Sync Reference Data**
+3. Sandbox Environment > copy the **token** > paste in Company > Green FBR Compliance > *Sandbox Token*
+4. Company > **Green FBR Compliance** menu > **FBR Test Connection**, then **FBR Sync Reference Data**
 5. Pass the sandbox scenarios shown in IRIS (Sandbox Scenario is filled automatically from the item's sale type)
 6. IRIS gives the **Production token** > paste it, set Environment = **Production**
 
@@ -83,4 +80,7 @@ Custom fields, workspace links and default print settings are removed. Accounts 
 Tax rates are defaults (Dec 2026). Check current rates and your scenarios with FBR / your tax advisor. This app is not affiliated with FBR or PRAL.
 
 ---
-© 2026 **Green Digitize** — Contact: **greendigitize@gmail.com** by **Hafiz Saqib** · MIT License
+
+**Contact:** greendigitize@gmail.com — by **Hafiz Saqib** (Green Digitize) · MIT License
+
+<p align="center">Made with 💝 from Pakistan</p>
