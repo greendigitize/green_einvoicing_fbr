@@ -304,4 +304,4 @@ def get_custom_fields():
 
 
 # fields from older versions that are no longer used
-OBSOLETE = {"Company": ["fbr_sb_status", "fbr_status_html"]}
+OBSOLETE = {"Company": ["fbr_sb_status", "fbr_status_html", "fbr_stage_html"]}

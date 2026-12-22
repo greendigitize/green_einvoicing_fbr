@@ -84,7 +84,7 @@ Works with HRMS and other apps installed before or after it.
 5. Pass the sandbox scenarios shown in IRIS (Sandbox Scenario is filled automatically from the item's sale type)
 6. IRIS gives the **Production token** > paste it, set Environment = **Production**
 
-> **Offline Test** never reports to FBR. A red banner on the Company form reminds you. When you switch to Sandbox / Production, TEST invoices can be re-sent from the list (*Actions > Send to FBR*). If Sandbox / Production is chosen without a token, an orange banner says so and invoices stay *Pending*.
+> **Offline Test** never reports to FBR. The status strip at the top of the Green FBR Compliance tab shows the current stage (Offline Test, token missing, connection checked, Production active). When you switch to Sandbox / Production, TEST invoices can be re-sent from the list (*Actions > Send to FBR*). If Sandbox / Production is chosen without a token, the strip turns orange and invoices stay *Pending*.
 
 ## PDF and Multi-Site Note
 PDFs are made by `wkhtmltopdf` on the server, which opens the site by its **site name**. If the site name does not resolve on the server (a made-up name such as `erp.local`, or several sites on one bench), PDF download can fail with *HostNotFoundError*. The app already embeds letter-head images inside the Green Journal Voucher PDF, but for every print format add each site name to the server's hosts file once:

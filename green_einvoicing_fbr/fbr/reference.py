@@ -4,7 +4,7 @@ import json
 
 import frappe
 from frappe import _
-from frappe.utils import cint, cstr
+from frappe.utils import cint, cstr, now_datetime
 
 from green_einvoicing_fbr.fbr.api import (
 	get_company_conf,
@@ -35,19 +35,94 @@ def test_connection(company):
 	try:
 		code, resp = get_reference(conf, "pdi/v1/provinces", timeout=30)
 	except Exception as e:
-		return {"ok": 0, "message": _("Could not reach FBR: {0}").format(cstr(e)[:300])}
+		return _remember_conn(conf, {"ok": 0, "message": _("Could not reach FBR: {0}").format(cstr(e)[:300])})
 	if code == 200 and isinstance(resp, list):
-		return {"ok": 1, "message": _("Connected to FBR ({0}). Token is working.").format(conf.env)}
+		return _remember_conn(conf, {"ok": 1, "message": _("Connected to FBR ({0}). Token is working.").format(conf.env)})
 	if code == 401:
-		return {"ok": 0, "message": _("401 Unauthorized: token is wrong/expired, or this server IP is not whitelisted in IRIS.")}
-	return {"ok": 0, "message": _("FBR replied HTTP {0}: {1}").format(code, cstr(resp)[:300])}
+		return _remember_conn(
+			conf, {"ok": 0, "message": _("401 Unauthorized: token is wrong/expired, or this server IP is not whitelisted in IRIS.")}
+		)
+	return _remember_conn(conf, {"ok": 0, "message": _("FBR replied HTTP {0}: {1}").format(code, cstr(resp)[:300])})
+
+
+def _remember_conn(conf, res):
+	frappe.db.set_default(
+		f"green_fbr_conn_{conf.company}",
+		json.dumps({"ok": res["ok"], "message": res["message"], "key": _token_key(conf), "at": cstr(now_datetime())[:16]}),
+	)
+	frappe.db.commit()
+	return res
+
+
+@frappe.whitelist()
+def get_stage(company):
+	"""One-line status for the strip at the top of Company > Green FBR Compliance."""
+	if "System Manager" not in frappe.get_roles():
+		return {}
+	conf = get_company_conf(company)
+	doc = conf.doc
+	if doc.get("country") != "Pakistan":
+		return {}
+	if not cint(doc.get("fbr_enabled")):
+		return {"color": "gray", "text": _("FBR Digital Invoicing is off for this company. Tick <b>Enable FBR Digital Invoicing</b> to start.")}
+	missing = [
+		lbl
+		for f, lbl in (
+			("fbr_ntn_cnic", _("NTN / CNIC")),
+			("fbr_strn", _("STRN")),
+			("fbr_address_line1", _("Address")),
+			("fbr_city", _("City")),
+			("fbr_province", _("Province")),
+		)
+		if not doc.get(f)
+	]
+	if missing:
+		return {"color": "orange", "text": _("Seller details missing: <b>{0}</b>. Complete them below before sending invoices.").format(", ".join(missing))}
+	if conf.offline:
+		return {
+			"color": "red",
+			"text": _("<b>Offline Test</b> mode - invoices are simulated and <b>NOT reported to FBR</b>. Switch Environment to Sandbox / Production before going live."),
+		}
+	if not conf.token:
+		return {
+			"color": "orange",
+			"text": _("FBR <b>{0}</b> token is not set - invoices stay <b>Pending</b>. Paste the token from IRIS, or choose <b>Offline Test</b> to test without IRIS.").format(conf.env),
+		}
+	sync = frappe.db.get_default(f"green_fbr_ref_{company}")
+	synced = sync == _token_key(conf)
+	tail = (" &middot; " + _("FBR lists (UOM, sale types, HS codes) synced")) if synced else (" &middot; " + _("FBR lists not synced yet (fetched automatically after Save, or use FBR Sync Reference Data)"))
+	conn = {}
+	try:
+		conn = json.loads(frappe.db.get_default(f"green_fbr_conn_{company}") or "{}")
+	except Exception:
+		conn = {}
+	if conn.get("key") != _token_key(conf):
+		return {
+			"color": "blue",
+			"text": _("FBR <b>{0}</b> token saved. Run <b>Green FBR Compliance &gt; FBR Test Connection</b> to check the link.").format(conf.env) + tail,
+		}
+	if not conn.get("ok"):
+		return {
+			"color": "red",
+			"text": _("Last connection to FBR <b>{0}</b> failed ({1}): {2}").format(conf.env, conn.get("at"), frappe.utils.escape_html(conn.get("message") or "")),
+		}
+	if conf.env == "Production":
+		return {"color": "green", "text": _("FBR <b>Production</b> is active for this company (checked {0}).").format(conn.get("at")) + tail}
+	return {
+		"color": "blue",
+		"text": _("Connected to FBR <b>Sandbox</b> (checked {0}). Pass the IRIS sandbox scenarios, then switch to Production.").format(conn.get("at")) + tail,
+	}
 
 
 # ---------------------------------------------------------------- sync
 @frappe.whitelist()
 def sync_reference_data(company):
 	_only_admin()
-	return _sync(company)
+	out = _sync(company)
+	conf = get_company_conf(company)
+	if not conf.offline and conf.token:
+		frappe.db.set_default(f"green_fbr_ref_{company}", _token_key(conf))
+	return out
 
 
 def _sync(company):

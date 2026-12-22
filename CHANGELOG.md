@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.2.2 (Dec 2026)
+- Status strip moved inside the "FBR Digital Invoicing (PRAL)" section, above its heading (no separate section)
+
+## v2.2.1 (Dec 2026)
+- Status strip at the top of Company > Green FBR Compliance: off / seller details missing / Offline Test / token missing / connection checked or failed / Production active (replaces the banners above the form)
+
 ## v2.2.0 (Dec 2026)
 - Company tab renamed to **Green FBR Compliance** (Pakistan companies only); report links moved out of the Company menu
 - Accounting > **Green FBR Masters** card (v15 and v16): FBR Status, Sales Register, Purchase Register, Tax Summary, FBR HS Code (PCT), FBR Sale Type, FBR UOM, Green Journal Voucher
